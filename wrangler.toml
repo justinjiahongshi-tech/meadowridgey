@@ -5,7 +5,7 @@ compatibility_date = "2025-04-01"
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/classroom/*", "/api/bean/*", "/api/hide/*", "/api/space/*", "/api/evolution/*", "/api/battle/*"]
+run_worker_first = ["/api/classroom/*", "/api/bean/*", "/api/hide/*", "/api/space/*", "/api/evolution/*", "/api/battle/*", "/api/parkour/*"]
 
 [[durable_objects.bindings]]
 name = "CLASSROOMS"
@@ -54,3 +54,11 @@ class_name = "TeamBattleRoom"
 [[migrations]]
 tag = "v6"
 new_sqlite_classes = ["TeamBattleRoom"]
+
+[[durable_objects.bindings]]
+name = "PARKOUR_ROOMS"
+class_name = "ParkourRoom"
+
+[[migrations]]
+tag = "v7"
+new_sqlite_classes = ["ParkourRoom"]
