@@ -10,7 +10,26 @@ export const LEVELS=[
  {name:'Grass Sky',sky:0x94c4ef,course:COURSE},
  {name:'Frozen Heights',sky:0xa6d9ed,course:COURSE.map((p,i)=>({...p,x:-p.x+(i===0?0:Math.sin(i*.9)*.3),z:p.z*.96,w:p.checkpoint||p.finish?p.w:Math.max(1.7,p.w-.08),range:p.range?0.6:(i>1&&i%5===0?.35:0)}))},
  {name:'Sunset Challenge',sky:0xe9a07f,course:COURSE.map((p,i)=>({...p,x:p.x+(i===0?0:Math.sin(i*1.4)*.36),z:p.z*.95,w:p.checkpoint||p.finish?p.w:Math.max(1.65,p.w-.12),range:p.range?0.65:(i>1&&i%4===0?.4:0)}))}
+ ];
+// Ten new courses use different winding paths, moving-block patterns and palettes.
+const extraThemes=[
+ ['Cherry Clouds',0xf4b6ca,'#d98ba6'],['Desert Ruins',0xe7bf83,'#caa05c'],
+ ['Emerald Isles',0x92d9b0,'#4b9e69'],['Moonlit Sky',0x777fae,'#7c83bd'],
+ ['Crystal Caverns',0x85c8d3,'#65b9bb'],['Autumn Ridge',0xe3ae79,'#b96c44'],
+ ['Lavender Dream',0xb3a4d7,'#a081bf'],['Ocean Breeze',0x78b8d2,'#448da7'],
+ ['Golden Horizon',0xe5c47e,'#c9a544'],['Starfall Summit',0x858cbb,'#656ab1']
 ];
+for(const [index,[name,sky,tile]] of extraThemes.entries()){
+ const difficulty=index+1;
+ const course=COURSE.map((p,i)=>({...p,
+  x:i<=1?0:Math.sin(i*(.82+(index%3)*.07)+index*.7)*3.15,
+  z:i===0?0:-5-(i-1)*(3.08+(index%3)*.05),
+  y:p.y+(i===0?0:Math.sin(i*.65+index)*.12),
+  w:p.checkpoint||p.finish?p.w:Math.max(1.55,p.w-Math.min(.25,difficulty*.025)),
+  range:!p.checkpoint&&!p.finish&&i>1&&(i+index)%3===0?.32+Math.min(.25,difficulty*.02):0
+ }));
+ LEVELS.push({name,sky,tile,course});
+}
 const SPEED=5.4,GRAVITY=19,JUMP=7.8,FOOT_RADIUS=.18,COYOTE_TIME=.10,JUMP_BUFFER=.12;
 export function createGame(level=1){level=Number.isInteger(level)&&level>=1&&level<=LEVELS.length?level:1;return{level,platforms:LEVELS[level-1].course.map((p,i)=>({...p,id:i,baseX:p.x})),player:{x:0,y:0,z:0,vy:0,grounded:true,support:0},checkpoint:0,deaths:0,time:0,won:false,coyoteUntil:-1,jumpQueuedUntil:-1}}
 function launch(game){const p=game.player;p.grounded=false;p.support=null;p.vy=JUMP;game.coyoteUntil=-1;game.jumpQueuedUntil=-1}

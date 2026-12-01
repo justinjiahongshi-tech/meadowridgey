@@ -3,3 +3,5 @@
 .room-form{padding:8px;margin:8px 0;background:#14202bc9;border:1px solid #92b9d3}.room-form p{margin:3px 0 7px}.room-form input{width:112px;max-width:30%;padding:9px;border:2px solid #67808d;text-transform:uppercase;font-weight:bold}.room-form small{display:block;margin-top:6px;color:#d4e4ee}.room-badge{position:absolute;right:8px;top:8px;z-index:2;background:#172938df;border:2px solid white;padding:5px 8px;font-size:13px;font-weight:bold}.room-badge[hidden]{display:none}.room-badge button{font-size:12px;padding:5px}@media(max-height:650px){.panel{padding:8px}.panel p{margin:4px 0}.instructions{font-size:11px}.room-form{margin:4px 0;padding:5px}.room-form small{font-size:10px}}
 
 .overlay{overflow:auto;align-items:safe center}.panel{max-height:100%;overflow:auto}
+
+.level-choice{display:block;color:#d4e4ee;font-size:13px;font-weight:700;margin:7px 0}.level-choice select{max-width:85%;font:inherit;padding:5px;border:1px solid #92b9d3;border-radius:4px}
