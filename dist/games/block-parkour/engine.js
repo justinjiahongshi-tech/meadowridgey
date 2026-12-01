@@ -5,12 +5,18 @@ export const COURSE=[
  {x:4.3,y:2.3,z:-42.5,w:1.9,range:.45},{x:1.3,y:2.4,z:-45.8,w:2},{x:-1.6,y:2.6,z:-49,w:1.9},{x:-4.4,y:2.8,z:-52.2,w:2},{x:-1.5,y:2.8,z:-55.5,w:1.9,range:.45},{x:1.4,y:3,z:-58.8,w:3,checkpoint:true},
  {x:4.2,y:3.2,z:-62,w:1.8},{x:1.3,y:3.4,z:-65.3,w:1.8},{x:-1.5,y:3.4,z:-68.5,w:1.8,range:.4},{x:-4.2,y:3.5,z:-71.7,w:1.8},{x:-1.4,y:3.7,z:-75,w:1.8},{x:1.3,y:3.8,z:-78.2,w:3.6,finish:true}
 ];
+// Each course has its own route, moving blocks and checkpoint positions.
+export const LEVELS=[
+ {name:'Grass Sky',sky:0x94c4ef,course:COURSE},
+ {name:'Frozen Heights',sky:0xa6d9ed,course:COURSE.map((p,i)=>({...p,x:-p.x+(i===0?0:Math.sin(i*.9)*.3),z:p.z*.96,w:p.checkpoint||p.finish?p.w:Math.max(1.7,p.w-.08),range:p.range?0.6:(i>1&&i%5===0?.35:0)}))},
+ {name:'Sunset Challenge',sky:0xe9a07f,course:COURSE.map((p,i)=>({...p,x:p.x+(i===0?0:Math.sin(i*1.4)*.36),z:p.z*.95,w:p.checkpoint||p.finish?p.w:Math.max(1.65,p.w-.12),range:p.range?0.65:(i>1&&i%4===0?.4:0)}))}
+];
 const SPEED=5.4,GRAVITY=19,JUMP=7.8,FOOT_RADIUS=.18,COYOTE_TIME=.10,JUMP_BUFFER=.12;
-export function createGame(){return{platforms:COURSE.map((p,i)=>({...p,id:i,baseX:p.x})),player:{x:0,y:0,z:0,vy:0,grounded:true,support:0},checkpoint:0,deaths:0,time:0,won:false,coyoteUntil:-1,jumpQueuedUntil:-1}}
+export function createGame(level=1){level=Number.isInteger(level)&&level>=1&&level<=LEVELS.length?level:1;return{level,platforms:LEVELS[level-1].course.map((p,i)=>({...p,id:i,baseX:p.x})),player:{x:0,y:0,z:0,vy:0,grounded:true,support:0},checkpoint:0,deaths:0,time:0,won:false,coyoteUntil:-1,jumpQueuedUntil:-1}}
 function launch(game){const p=game.player;p.grounded=false;p.support=null;p.vy=JUMP;game.coyoteUntil=-1;game.jumpQueuedUntil=-1}
 export function jump(game){if(game.won)return false;if(game.player.grounded||game.time<=game.coyoteUntil){launch(game);return true}game.jumpQueuedUntil=game.time+JUMP_BUFFER;return false}
 export function respawn(game){const p=game.player,platform=game.platforms[game.checkpoint];game.coyoteUntil=-1;game.jumpQueuedUntil=-1;Object.assign(p,{x:platform.x,y:platform.y,z:platform.z,vy:0,grounded:true,support:platform.id})}
-export function reset(game){const fresh=createGame();Object.assign(game,fresh)}
+export function reset(game,level=game.level){const fresh=createGame(level);Object.assign(game,fresh)}
 const inside=(x,z,p)=>Math.abs(x-p.x)<=p.w/2+FOOT_RADIUS&&Math.abs(z-p.z)<=(p.d??p.w)/2+FOOT_RADIUS;
 export function step(game,dx,dz,dt,sneaking=false){if(game.won)return;dt=Math.max(0,Math.min(.04,dt));game.time+=dt;const p=game.player,oldXs=game.platforms.map(platform=>platform.x);for(const platform of game.platforms){const old=platform.x;platform.x=platform.baseX+(platform.range||0)*Math.sin((game.time+(game.platformTimeOffset||0))*1.2+platform.id);if(p.grounded&&p.support===platform.id)p.x+=platform.x-old}const oldX=p.x,oldZ=p.z;const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}const speed=sneaking?SPEED*.36:SPEED;let nextX=p.x+dx*speed*dt,nextZ=p.z+dz*speed*dt;
  // Sneaking on a block keeps the player's feet over its edges.
