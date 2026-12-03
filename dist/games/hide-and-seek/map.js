@@ -6,7 +6,8 @@ for(const x of [-54,-27,0,27,54])for(const z of [-54,-27,0,27,54]){
  const tx=x+11,tz=z+11;if(Math.abs(tx)<70&&Math.abs(tz)<70)obstacles.push({x:tx,z:tz,w:3,d:3,kind:'tree'});
 }
 // The pond and shrubs share their positions with the server, so hiding is fair in multiplayer.
-export const hidingSpots=[{id:'pond',kind:'pond',x:9,z:0,r:3.5},{id:'bush',kind:'bush',x:-9,z:0,r:2.5}];
+export const hidingSpots=[{id:'pond',kind:'pond',x:9,z:0,r:3.5},{id:'bush',kind:'bush',x:-9,z:0,r:2.5},
+ ...[[-48,-24],[48,-24],[-48,24],[48,24],[-24,-48],[24,-48],[-24,48],[24,48]].map(([x,z],i)=>({id:`bush-${i+1}`,kind:'bush',x,z,r:2.5}))];
 export const nearestHidingSpot=(x,z,mapId='village')=>getMap(mapId).hidingSpots.find(s=>Math.hypot(x-s.x,z-s.z)<s.r)||null;
 export function clearPosition(x,z,padding=.7,mapId='village'){
  if(Math.abs(x)>MAP_LIMIT-.8||Math.abs(z)>MAP_LIMIT-.8)return false;
@@ -20,11 +21,16 @@ export function clearPosition(x,z,padding=.7,mapId='village'){
 
 // The server and client share these layouts so walls and hiding places match.
 function indoor(kind){const items=[];for(const x of [-48,-24,0,24,48])for(const z of [-48,-24,0,24,48]){if(Math.abs(x)<10&&Math.abs(z)<10)continue;const variant=(Math.abs(x/24)+Math.abs(z/24))%3;items.push({x,z,w:kind==='library'?8:kind==='study'?7:6,d:kind==='library'?2.5:kind==='study'?5:6,kind:kind==='library'?'bookshelf':kind==='study'?(variant?'desk':'bookshelf'):'toy',variant})}items.push({x:65,z:65,w:3,d:3,kind:'tree'});return items}
+function indoorSpots(){return [{id:'gift',kind:'gift',x:9,z:0,r:3.5},{id:'fort',kind:'fort',x:-9,z:0,r:2.5},
+ ...[[-36,-36],[36,-36],[-36,36],[36,36],[-36,-12],[36,-12],[-12,36],[12,36]].map(([x,z],i)=>({id:`${i%2?'fort':'gift'}-${i+1}`,kind:i%2?'fort':'gift',x,z,r:2.5}))]}
 export const MAPS={
  village:{id:'village',name:'Christmas Village',obstacles,hidingSpots},
- toys:{id:'toys',name:'Toy Room',obstacles:indoor('toys'),hidingSpots:[{id:'gift',kind:'gift',x:9,z:0,r:3.5},{id:'fort',kind:'fort',x:-9,z:0,r:2.5}]},
- study:{id:'study',name:'Study',obstacles:indoor('study'),hidingSpots:[{id:'gift',kind:'gift',x:9,z:0,r:3.5},{id:'fort',kind:'fort',x:-9,z:0,r:2.5}]},
- library:{id:'library',name:'Library',obstacles:indoor('library'),hidingSpots:[{id:'gift',kind:'gift',x:9,z:0,r:3.5},{id:'fort',kind:'fort',x:-9,z:0,r:2.5}]}
+ toys:{id:'toys',name:'Toy Room',obstacles:indoor('toys'),hidingSpots:indoorSpots()},
+ study:{id:'study',name:'Study',obstacles:indoor('study'),hidingSpots:indoorSpots()},
+ library:{id:'library',name:'Library',obstacles:indoor('library'),hidingSpots:indoorSpots()}
 };
 export const mapIds=Object.keys(MAPS);
+// Three of six equally likely choices retain the original village.
+export const weightedMapChoices=['village','village','village','toys','study','library'];
+export const chooseMap=value=>weightedMapChoices[value%weightedMapChoices.length];
 export const getMap=id=>MAPS[id]||MAPS.village;
