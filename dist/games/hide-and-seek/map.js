@@ -30,7 +30,6 @@ export const MAPS={
  library:{id:'library',name:'Library',obstacles:indoor('library'),hidingSpots:indoorSpots()}
 };
 export const mapIds=Object.keys(MAPS);
-// Three of six equally likely choices retain the original village.
-export const weightedMapChoices=['village','village','village','toys','study','library'];
-export const chooseMap=value=>weightedMapChoices[value%weightedMapChoices.length];
+// 201 of 300 choices select the original village; the other maps get 33 each.
+export function chooseMap(value){const choice=value%300;return choice<201?'village':choice<234?'toys':choice<267?'study':'library'}
 export const getMap=id=>MAPS[id]||MAPS.village;
