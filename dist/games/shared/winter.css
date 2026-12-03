@@ -5,3 +5,6 @@ html,body{background:linear-gradient(150deg,#eef8ff,#e9efff 55%,#e4f6fb);color:#
 .winter-flake{position:absolute;top:-12%;left:var(--x);width:var(--size);height:var(--size);border-radius:50%;background:#fff;box-shadow:0 0 5px #a5d7ee;animation:snowfall var(--duration) linear var(--delay) infinite}
 @keyframes snowfall{from{transform:translate3d(0,-2vh,0)}to{transform:translate3d(var(--drift),115vh,0)}}
 @media(prefers-reduced-motion:reduce){.winter-flake{animation:none;opacity:.5}.winter-flake:nth-child(n+9){display:none}.winter-flake{top:var(--x)}}
+/* Festive decorations remain above the scene and never capture input. */
+.christmas-garland{position:absolute;left:50%;top:2px;transform:translateX(-50%);z-index:2;pointer-events:none;white-space:nowrap;overflow:hidden;max-width:55%;font-size:10px;letter-spacing:5px;opacity:.8;text-shadow:0 1px 5px #ce7c62}
+.winter-label{background:#e4f4e7;color:#a03535}
