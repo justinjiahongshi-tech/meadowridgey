@@ -27,3 +27,19 @@ for(const id of mapIds){const map=getMap(id);assert(map.hidingSpots.length>=10,`
 const choices=Array.from({length:300},(_,i)=>chooseMap(i));assert.equal(choices.filter(id=>id==='village').length,201,'village has 67% of choices');for(const id of ['toys','study','library'])assert.equal(choices.filter(choice=>choice===id).length,33,`${id} has 11% of choices`);
 const selector=new HideSeekRoom();for(let i=0;i<20;i++)assert(mapIds.includes(selector.selectMap()),'random choice is a valid map');
 console.log('All random maps synchronize, have safe spawns and hiding spots, and bots navigate furniture');
+// Each indoor room has a distinct layout, and every hideout can be reached through open aisles.
+const indoorMaps=['toys','study','library'].map(getMap);
+assert.equal(new Set(indoorMaps.map(map=>JSON.stringify(map.obstacles.map(({x,z,w,d})=>[x,z,w,d])))).size,3,'indoor floor plans differ');
+assert(indoorMaps[0].obstacles.some(o=>o.kind==='teddy')&&indoorMaps[0].obstacles.some(o=>o.kind==='castle'),'toy room contains large toys');
+assert(indoorMaps[1].obstacles.some(o=>o.kind==='desk')&&indoorMaps[1].obstacles.some(o=>o.kind==='sofa'),'study contains desks and sofas');
+assert(indoorMaps[2].obstacles.filter(o=>o.kind==='bookshelf'&&o.d>=20).length>=10,'library has long bookcase aisles');
+for(const map of indoorMaps){
+ const key=(x,z)=>`${x},${z}`,queue=[[0,0]],visited=new Set([key(0,0)]);
+ for(let head=0;head<queue.length;head++){
+  const [x,z]=queue[head];for(const [dx,dz] of [[3,0],[-3,0],[0,3],[0,-3]]){
+   const nx=x+dx,nz=z+dz,k=key(nx,nz);if(visited.has(k)||!clearPosition(nx,nz,.7,map.id)||!clearPosition(x+dx/2,z+dz/2,.7,map.id))continue;visited.add(k);queue.push([nx,nz]);
+  }
+ }
+ for(const spot of map.hidingSpots)assert(visited.has(key(spot.x,spot.z)),`${map.id}: ${spot.id} is reachable through the room`);
+}
+console.log('Distinct indoor layouts and accessible hiding spots verified');

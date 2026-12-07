@@ -20,7 +20,20 @@ export function clearPosition(x,z,padding=.7,mapId='village',ignoredObstacle=nul
 }
 
 // The server and client share these layouts so walls and hiding places match.
-function indoor(kind){const items=[];for(const x of [-48,-24,0,24,48])for(const z of [-48,-24,0,24,48]){if(Math.abs(x)<10&&Math.abs(z)<10)continue;const variant=(Math.abs(x/24)+Math.abs(z/24))%3;items.push({x,z,w:kind==='library'?8:kind==='study'?7:6,d:kind==='library'?2.5:kind==='study'?5:6,kind:kind==='library'?'bookshelf':kind==='study'?(variant?'desk':'bookshelf'):'toy',variant})}items.push({x:65,z:65,w:3,d:3,kind:'tree'});return items}
+// Different furniture layouts are shared with the server's collision and bot logic.
+function indoor(kind){
+ const items=[];
+ if(kind==='toys'){
+  const positions=[[-52,-52],[0,-50],[52,-52],[-52,0],[52,0],[-52,52],[0,50],[52,52],[-20,-20],[20,-20],[-20,20],[20,20],[0,-25],[0,25]];
+  positions.forEach(([x,z],i)=>items.push({x,z,w:i%3===0?8:6,d:i%3===0?7:6,kind:i%3===0?'teddy':i%3===1?'toy':'castle',variant:i%3}));
+ }else if(kind==='study'){
+  for(const x of [-52,-20,20,52])for(const z of [-50,-20,20,50]){const variant=([-52,-20,20,52].indexOf(x)+[-50,-20,20,50].indexOf(z))%3;items.push({x,z,w:7,d:5,kind:variant===0?'sofa':variant===1?'bookshelf':'desk',variant})}
+ }else{
+  // Long parallel shelves form aisles; gaps between shelf sections are passages.
+  for(const x of [-56,-28,28,56])for(const z of [-50,-18,18,50])items.push({x,z,w:3,d:20,kind:'bookshelf',variant:0});
+ }
+ items.push({x:65,z:65,w:3,d:3,kind:'tree'});return items;
+}
 function indoorSpots(){return [{id:'gift',kind:'gift',x:9,z:0,r:3.5},{id:'fort',kind:'fort',x:-9,z:0,r:2.5},
  ...[[-36,-36],[36,-36],[-36,36],[36,36],[-36,-12],[36,-12],[-12,36],[12,36]].map(([x,z],i)=>({id:`${i%2?'fort':'gift'}-${i+1}`,kind:i%2?'fort':'gift',x,z,r:2.5}))]}
 export const MAPS={
