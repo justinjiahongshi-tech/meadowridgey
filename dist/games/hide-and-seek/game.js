@@ -2,7 +2,7 @@ import {installMouseLook} from '../shared/mouse-look.js?v=1';
 import {setupTouchControls,bindInstantAction} from '../shared/touch-controls.js?v=1';
 import {bindViewDrag} from '../classroom-chase/view-drag.js?v=1';
 import * as THREE from '../classroom-chase/three.module.min.js';
-import {getMap} from './map.js?v=5';
+import {getMap} from './map.js?v=6';
 const canvas=document.querySelector('#game'),stage=document.querySelector('#stage'),overlay=document.querySelector('#overlay'),title=document.querySelector('#title'),description=document.querySelector('#description'),roomForm=document.querySelector('#room-form'),lobby=document.querySelector('#lobby'),roomCode=document.querySelector('#code'),connection=document.querySelector('#connection'),roomLabel=document.querySelector('#room-label'),roomToggle=document.querySelector('#room-toggle'),shareCode=document.querySelector('#share-code'),playersLabel=document.querySelector('#players-label'),lobbyStatus=document.querySelector('#lobby-status'),startRound=document.querySelector('#start-round'),roleEl=document.querySelector('#role'),timeEl=document.querySelector('#time'),timeCaption=document.querySelector('#time-caption'),roleFlash=document.querySelector('#role-flash'),remainingEl=document.querySelector('#remaining'),hint=document.querySelector('#hint');
 const scene=new THREE.Scene();scene.background=new THREE.Color('#c7ebf8');scene.fog=new THREE.Fog('#c7ebf8',65,135);const camera=new THREE.PerspectiveCamera(52,16/9,.1,220),renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;scene.add(camera);scene.add(new THREE.HemisphereLight('#ffffff','#b8cba7',2));const sun=new THREE.DirectionalLight('#fff2d5',2.3);sun.position.set(-25,45,25);scene.add(sun);
 // Soft color bands and rounded silhouettes give the world a cheerful cartoon look.
@@ -21,7 +21,28 @@ const flowerGeometry=new THREE.CircleGeometry(.16,6),flowerMaterials=[material('
 }else{
  const floor=material(id==='toys'?'#f6e1dd':id==='study'?'#e8d5ba':'#d6c8b0'),wall=material('#f4ecdb'),wood=material('#98715f'),red=material('#d85a5d'),green=material('#3b956e'),gold=material('#f4ca75');
  worldBox(150,.3,150,floor,0,-.15,0);for(const [x,z,w,d] of [[0,-74,150,1],[0,74,150,1],[-74,0,1,150],[74,0,1,150]])worldBox(w,9,d,wall,x,4.5,z);
- for(const o of obstacles){if(o.kind==='tree'){christmasTree(world,o);continue}if(o.kind==='bookshelf'){worldBox(o.w,4,o.d,wood,o.x,2,o.z);for(let k=0;k<5;k++)worldBox(o.w-.4,.18,.08,k%2?red:green,o.x,.5+k*.7,o.z+o.d/2+.05)}else if(o.kind==='desk'){worldBox(o.w,2.2,o.d,wood,o.x,1.1,o.z);worldBox(o.w+.3,.25,o.d+.3,materials.cream,o.x,2.3,o.z);worldBox(1.4,.25,1,red,o.x,2.55,o.z)}else{worldBox(o.w,2.8,o.d,[red,green,gold][o.variant],o.x,1.4,o.z);worldBox(.35,2.9,o.d+.05,materials.white,o.x,1.45,o.z);worldBox(o.w+.05,2.9,.35,materials.white,o.x,1.45,o.z)}}
+ // Carpets, aisles and play areas make the rooms recognizable at a glance.
+ if(id==='toys'){const playColors=[material('#f5b5c0'),material('#aed8f3'),material('#f4dc9c'),material('#bce3c4')];for(let x=-60;x<=60;x+=30)for(let z=-60;z<=60;z+=30)worldBox(20,.04,20,playColors[(Math.round((x+60)/30)+Math.round((z+60)/30))%4],x,.04,z)}
+ else if(id==='study'){const rug=material('#b9796a');worldBox(24,.04,18,rug,0,.04,-32);worldBox(24,.04,18,rug,0,.04,32)}
+ else{const runner=material('#a94f54');worldBox(7,.04,138,runner,0,.04,0);for(const z of [-60,-30,0,30,60])worldBox(140,.05,.18,materials.cream,0,.065,z)}
+ for(const o of obstacles){
+  if(o.kind==='tree'){christmasTree(world,o);continue}
+  if(o.kind==='bookshelf'){
+   const tall=id==='library'?6.2:4;worldBox(o.w,tall,o.d,wood,o.x,tall/2,o.z);
+   if(o.d>o.w){for(let z=-o.d/2+1;z<o.d/2;z+=4)for(let y=1;y<tall-.3;y+=2)worldBox(.12,.7,.75,[red,green,gold][Math.abs(Math.round(z+y))%3],o.x+o.w/2+.07,y,o.z+z)}
+   else for(let k=0;k<5;k++)worldBox(o.w-.4,.18,.08,k%2?red:green,o.x,.5+k*.7,o.z+o.d/2+.05)
+  }else if(o.kind==='desk'){
+   worldBox(o.w,2.2,o.d,wood,o.x,1.1,o.z);worldBox(o.w+.3,.25,o.d+.3,materials.cream,o.x,2.3,o.z);worldBox(1.4,.25,1,red,o.x,2.55,o.z);worldBox(.25,1.3,.25,gold,o.x+2,3,o.z);sphere(.55,gold,o.x+2,3.7,o.z,world)
+  }else if(o.kind==='sofa'){
+   worldBox(o.w,1.6,o.d,material('#709b91'),o.x,.8,o.z);worldBox(o.w,1.5,1,material('#5a807c'),o.x,2,o.z-o.d/2+.5);for(const x of [-2,2])worldBox(1.2,.3,1.5,materials.cream,o.x+x,1.7,o.z)
+  }else if(o.kind==='teddy'){
+   const fur=material('#c99072');sphere(2.5,fur,o.x,2.5,o.z,world);sphere(1.9,fur,o.x,5.2,o.z,world);for(const dx of [-1.45,1.45])sphere(.7,fur,o.x+dx,6.65,o.z,world);sphere(.65,materials.cream,o.x,4.9,o.z+1.55,world);for(const dx of [-.55,.55])sphere(.18,materials.ink,o.x+dx,5.45,o.z+1.75,world)
+  }else if(o.kind==='castle'){
+   worldBox(o.w,3.5,o.d,material('#b7a2da'),o.x,1.75,o.z);for(const dx of [-o.w/2+.6,o.w/2-.6])worldBox(1.2,4.6,1.2,materials.cream,o.x+dx,2.3,o.z+o.d/2-.6)
+  }else{
+   worldBox(o.w,2.8,o.d,[red,green,gold][o.variant],o.x,1.4,o.z);worldBox(.35,2.9,o.d+.05,materials.white,o.x,1.45,o.z);worldBox(o.w+.05,2.9,.35,materials.white,o.x,1.45,o.z)
+  }
+ }
  for(const spot of hidingSpots){worldBox(spot.r*1.7,2.4,spot.r*1.7,spot.kind==='gift'?red:green,spot.x,1.2,spot.z);worldBox(.35,2.5,spot.r*1.7+.1,gold,spot.x,1.25,spot.z)}
  }
  scene.add(world);world.visible=false;return world}
