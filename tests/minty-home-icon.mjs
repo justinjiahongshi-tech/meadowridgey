@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
+for(const page of ['index.html',...['bean-boss','block-parkour','classroom-chase','hide-and-seek','lizard-evolution','space-crew','team-battle'].map(n=>`games/${n}/index.html`)]){const html=await readFile(new URL(`../dist/${page}`,import.meta.url),'utf8');assert(html.includes('rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2"'),`${page} provides the iPad icon`);assert(html.includes('rel="icon" type="image/png" href="/minty-home-icon.png?v=2"'),`${page} provides the Minty icon`)}
+for(const [file,size] of [['apple-touch-icon.png',180],['minty-home-icon.png',512]]){const png=await readFile(new URL(`../dist/${file}`,import.meta.url));assert.equal(png.readUInt32BE(0),0x89504e47);assert.equal(png.readUInt32BE(16),size);assert.equal(png.readUInt32BE(20),size)}
+console.log('Homepage and all games provide Minty PNG icons, including the iPad home screen');
