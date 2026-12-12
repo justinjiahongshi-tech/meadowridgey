@@ -15,3 +15,6 @@ html,body{background:#f4f5ff;color:#38425b}.stage,.game-stage{box-shadow:0 12px 
 @media(max-width:600px){.joystick{width:88px;height:88px}.joystick-knob{width:34px;height:34px;left:calc(50% - 17px);top:calc(50% - 17px)}.controls .moves{min-width:100%}}
 
 .control-mode{display:none;font-size:11px;padding:8px;white-space:nowrap}@media (any-pointer:coarse),(hover:none){.control-mode{display:block}.controls.button-mode .joystick{display:none}.controls.button-mode .movement{display:grid}.controls.button-mode .look-controls [data-turn],.controls.button-mode .look-controls [data-look]{display:inline-block}}
+
+/* Keep all seven skills easy to tap, including on tablets. */
+.moves{grid-template-columns:repeat(4,minmax(65px,95px))}@media(max-width:600px){.moves{grid-template-columns:repeat(4,minmax(0,1fr))}.moves b{line-height:1.1;text-align:center}.moves button{min-height:62px}}
