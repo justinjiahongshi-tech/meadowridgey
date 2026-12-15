@@ -30,6 +30,21 @@ for(const [index,[name,sky,tile]] of extraThemes.entries()){
  }));
  LEVELS.push({name,sky,tile,course});
 }
+// Later courses use narrower platforms, longer jumps and more moving blocks.
+// Checkpoints stay broad on every level so retries are fair.
+const movingOrder=[2,5,8,11,14,17,20,23,3,7,10,13,16,19,22,4,9,15,21,1];
+for(const [levelIndex,level] of LEVELS.entries()){
+ const movingCount=levelIndex<3?0:Math.min(20,(levelIndex-2)*2);
+ const moving=new Set(movingOrder.slice(0,movingCount));
+ const gap=2.65+levelIndex*.06,width=2.9-levelIndex*.15,amplitude=1.3+levelIndex*.13;
+ level.course=level.course.map((p,i)=>({...p,
+  x:i<=1?0:Math.sin(i*.75+levelIndex*.38)*amplitude,
+  z:i===0?0:-4.5-(i-1)*gap,
+  w:i===0?6:p.checkpoint||p.finish?p.w:width,
+  range:moving.has(i)?(.25+levelIndex*.045):0,
+  motionSpeed:.9+levelIndex*.07
+ }));
+}
 const SPEED=5.4,GRAVITY=19,JUMP=7.8,FOOT_RADIUS=.18,COYOTE_TIME=.10,JUMP_BUFFER=.12;
 export function createGame(level=1){level=Number.isInteger(level)&&level>=1&&level<=LEVELS.length?level:1;return{level,platforms:LEVELS[level-1].course.map((p,i)=>({...p,id:i,baseX:p.x})),player:{x:0,y:0,z:0,vy:0,grounded:true,support:0},checkpoint:0,deaths:0,time:0,won:false,coyoteUntil:-1,jumpQueuedUntil:-1}}
 function launch(game){const p=game.player;p.grounded=false;p.support=null;p.vy=JUMP;game.coyoteUntil=-1;game.jumpQueuedUntil=-1}
@@ -37,7 +52,7 @@ export function jump(game){if(game.won)return false;if(game.player.grounded||gam
 export function respawn(game){const p=game.player,platform=game.platforms[game.checkpoint];game.coyoteUntil=-1;game.jumpQueuedUntil=-1;Object.assign(p,{x:platform.x,y:platform.y,z:platform.z,vy:0,grounded:true,support:platform.id})}
 export function reset(game,level=game.level){const fresh=createGame(level);Object.assign(game,fresh)}
 const inside=(x,z,p)=>Math.abs(x-p.x)<=p.w/2+FOOT_RADIUS&&Math.abs(z-p.z)<=(p.d??p.w)/2+FOOT_RADIUS;
-export function step(game,dx,dz,dt,sneaking=false){if(game.won)return;dt=Math.max(0,Math.min(.04,dt));game.time+=dt;const p=game.player,oldXs=game.platforms.map(platform=>platform.x);for(const platform of game.platforms){const old=platform.x;platform.x=platform.baseX+(platform.range||0)*Math.sin((game.time+(game.platformTimeOffset||0))*1.2+platform.id);if(p.grounded&&p.support===platform.id)p.x+=platform.x-old}const oldX=p.x,oldZ=p.z;const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}const speed=sneaking?SPEED*.36:SPEED;let nextX=p.x+dx*speed*dt,nextZ=p.z+dz*speed*dt;
+export function step(game,dx,dz,dt,sneaking=false){if(game.won)return;dt=Math.max(0,Math.min(.04,dt));game.time+=dt;const p=game.player,oldXs=game.platforms.map(platform=>platform.x);for(const platform of game.platforms){const old=platform.x;platform.x=platform.baseX+(platform.range||0)*Math.sin((game.time+(game.platformTimeOffset||0))*(platform.motionSpeed||1.2)+platform.id);if(p.grounded&&p.support===platform.id)p.x+=platform.x-old}const oldX=p.x,oldZ=p.z;const len=Math.hypot(dx,dz);if(len>1){dx/=len;dz/=len}const speed=sneaking?SPEED*.36:SPEED;let nextX=p.x+dx*speed*dt,nextZ=p.z+dz*speed*dt;
  // Sneaking on a block keeps the player's feet over its edges.
  if(sneaking&&p.grounded&&p.support!==null){const block=game.platforms[p.support],half=block.w/2-.08,depth=(block.d??block.w)/2-.08;nextX=Math.max(block.x-half,Math.min(block.x+half,nextX));nextZ=Math.max(block.z-depth,Math.min(block.z+depth,nextZ))}p.x=nextX;p.z=nextZ;
  if(p.grounded){const platform=game.platforms[p.support];if(platform&&inside(p.x,p.z,platform))p.y=platform.y;else{p.grounded=false;p.support=null;p.vy=0;game.coyoteUntil=game.time+COYOTE_TIME}}
